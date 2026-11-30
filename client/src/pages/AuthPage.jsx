@@ -7,9 +7,10 @@ import { MoonIcon, SunIcon } from '../components/icons';
 
 const DEMO = { username: 'demo', password: 'demo1234' };
 const PREVIEW = [
-  { title: 'Slow Lanes', band: 'Glass Harbor' },
-  { title: 'Neon Highway', band: 'Glass Harbor' },
-  { title: 'Rearview', band: 'The Low Tides' },
+  // the demo songs' own covers (client/public/covers): the sign-in page cannot read /uploads
+  { title: 'Slow Lanes', band: 'Glass Harbor', cover: '/covers/seed-3.jpg' },
+  { title: 'Neon Highway', band: 'Glass Harbor', cover: '/covers/seed-1.jpg' },
+  { title: 'Rearview', band: 'The Low Tides', cover: '/covers/seed-4.jpg' },
 ];
 
 // The brand panel: a small playlist drawn as the list it is, linking up node by node on load.
@@ -31,7 +32,7 @@ function BrandPanel() {
           {PREVIEW.map((s, i) => (
             <li key={s.title} className="link-in flex flex-col gap-2" style={{ '--i': i + 1 }}>
               <div className="flex items-center gap-3 rounded-ctl border border-border bg-raised p-2 pr-4" style={{ marginLeft: i * 28 }}>
-                <Cover title={s.title} band={s.band} size={40} />
+                <Cover src={s.cover} size={40} />
                 <span className="flex flex-col">
                   <span className="text-sm font-semibold">{s.title}</span>
                   <span className="text-xs text-muted">{s.band}</span>

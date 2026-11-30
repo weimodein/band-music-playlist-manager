@@ -1,5 +1,5 @@
 // Synthesizes the six demo songs (original instrumentals) and encodes them to MP3.
-// Run: node server/tools/compose.mjs   → server/seed-audio/seed-1.mp3 … seed-6.mp3
+// Run: node server/tools/compose.mjs   → server/seed-audio/seed-1.mp3 … seed-6.mp3 (then tagged with covers)
 // Everything is generated from code: no samples, so there is nothing to license.
 // The output is deterministic (seeded random numbers), so re-running gives the same files.
 
@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Mp3Encoder } from '@breezystack/lamejs';
+import { tagCovers } from './tag-covers.mjs';
 
 const SR = 44100;
 const OUT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'seed-audio');
@@ -497,3 +498,6 @@ for (const song of SONGS) {
     `${song.file}  ${song.title.padEnd(17)} ${(pcm[0].length / SR).toFixed(1)} s  rms ${rms.toFixed(3)}  ${(mp3.length / 1024).toFixed(0)} KB  (${Date.now() - started} ms)`
   );
 }
+
+// title, band and cover art go into each file as an ID3 tag
+tagCovers();

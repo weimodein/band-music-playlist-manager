@@ -69,7 +69,7 @@ export default function TrackRow({ node, number, query, hit, faded, playing, pau
             </>
           )}
         </span>
-        <Cover title={title} band={band} size={40} />
+        <Cover url={node.song.url} size={40} />
         <span className="flex min-w-0 flex-1 flex-col py-1">
           <span className={`truncate text-[15px] font-semibold ${hit || playing ? 'text-accent-text' : 'text-text'}`}>
             <Highlight text={title} query={query} />

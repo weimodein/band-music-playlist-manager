@@ -206,7 +206,7 @@ export default function PlayerBar() {
       {/* now playing */}
       <div className="flex min-w-0 items-center gap-3">
         {current ? (
-          <Cover title={current.song.title} band={current.song.band} size={48} />
+          <Cover url={current.song.url} size={48} />
         ) : (
           <span className="h-12 w-12 shrink-0 rounded-[22%] border border-dashed border-border" aria-hidden="true" />
         )}

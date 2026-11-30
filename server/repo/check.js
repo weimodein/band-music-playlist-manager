@@ -258,9 +258,10 @@ check('seed: demo user can log in with demo1234 and owns 6 songs and the playlis
   const files = fs.readdirSync(uploadsDir).sort();
   assert.strictEqual(files.length, 6);
   const mp3 = fs.readFileSync(path.join(uploadsDir, files[0]));
-  assert.strictEqual(mp3[0], 0xff);
-  assert.strictEqual(mp3[1], 0xfb);
-  console.log(`  ${files.join(', ')} (silent placeholders; seed-1 is ${Math.round(mp3.length / 1024)} KB)`);
+  // a real MP3 starts with an ID3 tag (the seed files carry cover art) or an audio frame
+  const tagged = mp3.toString('latin1', 0, 3) === 'ID3';
+  assert.ok(tagged || (mp3[0] === 0xff && mp3[1] === 0xfb));
+  console.log(`  ${files.join(', ')} (${tagged ? 'composed audio with cover art' : 'silent placeholders'}; seed-1 is ${Math.round(mp3.length / 1024)} KB)`);
 });
 
 closeDb();

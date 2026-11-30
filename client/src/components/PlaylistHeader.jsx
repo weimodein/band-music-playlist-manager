@@ -54,7 +54,7 @@ export default function PlaylistHeader({ playlist, nodes, onRename, onDelete }) 
 
   return (
     <header className="flex flex-wrap items-end gap-5">
-      <div className="shadow-[0_12px_40px_-12px_var(--accent)]">
+      <div className="rounded-ctl shadow-[0_10px_30px_-12px_rgb(0_0_0/0.45)]">
         <Mosaic
           songs={nodes.map((n) => n.song)}
           size={128}
