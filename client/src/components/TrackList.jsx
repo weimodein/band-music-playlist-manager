@@ -12,10 +12,12 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
+import { usePlayer } from '../context/PlayerContext';
 import TrackRow from './TrackRow';
 import { PlusIcon } from './icons';
 
 export default function TrackList({ nodes, query, hits, onMove, onRemove, onAdd }) {
+  const { currentNodeId, isPlaying, play } = usePlayer();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
@@ -79,6 +81,9 @@ export default function TrackList({ nodes, query, hits, onMove, onRemove, onAdd 
               query={searching ? query.trim() : ''}
               hit={searching && hits.matches.has(node.id)}
               faded={searching && !hits.matches.has(node.id)}
+              playing={node.id === currentNodeId}
+              paused={node.id === currentNodeId && !isPlaying}
+              onPlay={() => play(node.id)}
               onRemove={() => onRemove(node.id)}
             />
           ))}

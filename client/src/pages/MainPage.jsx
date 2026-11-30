@@ -8,6 +8,8 @@ import PlaylistHeader from '../components/PlaylistHeader';
 import Toolbar from '../components/Toolbar';
 import TrackList from '../components/TrackList';
 import ListVisualizer from '../components/ListVisualizer';
+import PlayerBar from '../components/PlayerBar';
+import { PlayerProvider } from '../context/PlayerContext';
 import AddSongDialog from '../components/AddSongDialog';
 import { CloseIcon } from '../components/icons';
 
@@ -99,7 +101,7 @@ export default function MainPage() {
         )}
 
         {playlist && list.status === 'ready' && (
-          <>
+          <PlayerProvider playlistId={playlist.id} nodes={list.nodes}>
             <PlaylistHeader playlist={playlist} nodes={list.nodes} onRename={list.rename} onDelete={deletePlaylist} />
             <Toolbar
               query={list.query}
@@ -135,7 +137,8 @@ export default function MainPage() {
             />
             <ListVisualizer playlist={playlist} nodes={list.nodes} op={list.op} hits={list.hits} />
             <AddSongDialog open={adding} onClose={() => setAdding(false)} nodes={list.nodes} onInsert={list.insert} />
-          </>
+            <PlayerBar />
+          </PlayerProvider>
         )}
       </main>
     </div>

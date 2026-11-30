@@ -96,3 +96,23 @@ export const LogoMark = ({ size = 18, ...rest }) => (
     <path d="M9 12h6" />
   </Icon>
 );
+export const PlayIcon = (p) => (
+  <Icon {...p}>
+    <path d="M7 4.5v15l12-7.5Z" />
+  </Icon>
+);
+export const PauseIcon = (p) => (
+  <Icon {...p}>
+    <path d="M8 5v14M16 5v14" />
+  </Icon>
+);
+export const PrevIcon = (p) => (
+  <Icon {...p}>
+    <path d="M6 5v14M19 5v14L9 12Z" />
+  </Icon>
+);
+export const NextIcon = (p) => (
+  <Icon {...p}>
+    <path d="M18 5v14M5 5v14l10-7Z" />
+  </Icon>
+);

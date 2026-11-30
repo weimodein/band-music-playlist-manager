@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripIcon, TrashIcon } from './icons';
+import { GripIcon, PauseIcon, PlayIcon, TrashIcon } from './icons';
 
 // Wraps the part of `text` that matches the search in a <mark>.
 function Highlight({ text, query }) {
@@ -16,7 +16,7 @@ function Highlight({ text, query }) {
   );
 }
 
-export default function TrackRow({ node, number, query, hit, faded, onRemove }) {
+export default function TrackRow({ node, number, query, hit, faded, playing, paused, onPlay, onRemove }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: node.id,
   });
@@ -27,7 +27,7 @@ export default function TrackRow({ node, number, query, hit, faded, onRemove }) 
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={`relative flex items-center gap-3 rounded-ctl px-2 py-1.5 ${
-        isDragging ? 'z-10 bg-active shadow-xl' : hit ? 'bg-active ring-1 ring-accent' : 'hover:bg-active/60'
+        isDragging ? 'z-10 bg-active shadow-xl' : playing ? 'bg-active' : hit ? 'bg-active ring-1 ring-accent' : 'hover:bg-active/60'
       } ${faded ? 'opacity-50' : ''}`}
     >
       <button
@@ -40,15 +40,25 @@ export default function TrackRow({ node, number, query, hit, faded, onRemove }) 
       >
         <GripIcon size={16} />
       </button>
-      <span className="w-6 shrink-0 text-[13px] tabular-nums text-muted">{number}</span>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className={`truncate text-[15px] font-semibold ${hit ? 'text-accent-text' : 'text-text'}`}>
-          <Highlight text={title} query={query} />
+      <button
+        type="button"
+        onClick={onPlay}
+        aria-label={`Play ${title}`}
+        aria-current={playing ? 'true' : undefined}
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left"
+      >
+        <span className={`flex w-6 shrink-0 justify-center text-[13px] tabular-nums ${playing ? 'text-accent-text' : 'text-muted'}`}>
+          {playing ? paused ? <PauseIcon size={14} /> : <PlayIcon size={14} /> : number}
         </span>
-        <span className="truncate text-[13px] text-muted">
-          <Highlight text={band} query={query} />
+        <span className="flex min-w-0 flex-1 flex-col py-1">
+          <span className={`truncate text-[15px] font-semibold ${hit || playing ? 'text-accent-text' : 'text-text'}`}>
+            <Highlight text={title} query={query} />
+          </span>
+          <span className="truncate text-[13px] text-muted">
+            <Highlight text={band} query={query} />
+          </span>
         </span>
-      </div>
+      </button>
       <button
         type="button"
         onClick={onRemove}

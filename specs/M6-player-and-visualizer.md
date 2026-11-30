@@ -9,15 +9,15 @@
 - `OpLog`: the last op, as name, complexity and pointers changed (plus a short history if time allows)
 
 **Acceptance checks:**
-- [ ] Next and prev follow the current node's `next` and `prev`; next does nothing at the tail and prev does nothing at the head
-- [ ] When a song ends, the next one starts; at the tail, playback stops
-- [ ] Removing the song that is playing moves playback to its `next` node, or to `prev` at the tail
-- [ ] The visualizer shows HEAD ⇄ nodes ⇄ TAIL, marks the current node, and makes the touched nodes glow for 600 ms
-- [ ] The last-op line shows the operation's name, its Big-O and how many pointers changed
-- [ ] Clicking a track row plays that node
+- [x] Next and prev follow the current node's `next` and `prev`; next does nothing at the tail and prev does nothing at the head
+- [x] When a song ends, the next one starts; at the tail, playback stops
+- [x] Removing the song that is playing moves playback to its `next` node, or to `prev` at the tail
+- [x] The visualizer shows HEAD ⇄ nodes ⇄ TAIL, marks the current node, and makes the touched nodes glow for 600 ms
+- [x] The last-op line shows the operation's name, its Big-O and how many pointers changed
+- [x] Clicking a track row plays that node
 
 **Out of scope:** shuffle, repeat, volume memory.
 
 **Verify by:** a click-through with at least 3 real MP3s.
 
-**Result:**
+**Result:** All 6 checks pass in a headless-Chromium click-through on an isolated stack with the 6 seed MP3s (silent placeholders). Next/prev follow `nextId`/`prevId` (Next disabled at the tail); a song ending starts its next node and stops at the tail; removing the playing node continues with its old `next`, or its old `prev` at the tail; touched chips glow 600 ms (1 chip at 100 ms, 0 at 900 ms); the last-op line shows e.g. `remove(#3) · 2 pointers changed · O(n) find + O(1) unlink`; clicking a row plays that node. Op history cut (last op only).
