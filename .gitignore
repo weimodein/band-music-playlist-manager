@@ -7,5 +7,3 @@ server/uploads/*
 .env
 .claude/settings.local.json
 .playwright-mcp/
-CLAUDE.md
-specs/
