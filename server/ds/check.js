@@ -1,5 +1,5 @@
 // M1 verification: node server/ds/check.js
-// Runs every acceptance check from specs/M1.md and prints each list forward and backward.
+// Runs every acceptance check from specs/M1-linked-list-core.md and prints each list forward and backward.
 // Arrays are fine in this script. The rule is only about the class itself.
 
 const fs = require('fs');

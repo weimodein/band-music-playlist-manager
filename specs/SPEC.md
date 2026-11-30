@@ -229,7 +229,7 @@ tracklink/
   CLAUDE.md
   specs/
     SPEC.md                  # this file
-    M0.md … M7.md            # one spec per milestone
+    M0-project-scaffolding.md … M7-polish-and-demo-run.md   # one spec per milestone
   server/
     ds/DoublyLinkedList.js   # Node + DoublyLinkedList, no arrays
     ds/check.js              # M1 verification script
@@ -252,9 +252,9 @@ tracklink/
 
 ## How we build: lightweight spec-driven development
 
-Every milestone has a one-page spec in `specs/M<n>.md`, and it is done only when every acceptance check in that spec passes.
+Every milestone has a one-page spec in `specs/M<n>-<name>.md`, and it is done only when every acceptance check in that spec passes.
 
-1. **Spec**: open `specs/M<n>.md` and read the goal, the contract and the checks. Adjust it first if anything changes.
+1. **Spec**: open `specs/M<n>-<name>.md` and read the goal, the contract and the checks. Adjust it first if anything changes.
 2. **Contract**: write the function signatures or request/response shapes first, before any logic.
 3. **Build**: write only what the spec asks for. Anything new goes into the spec first, or into a later milestone.
 4. **Verify**: run each acceptance check with a script, `curl` or a click-through, and tick it.
@@ -266,14 +266,14 @@ If a milestone runs over by more than 5 minutes, cut scope in its spec instead o
 
 | Milestone | Spec | Time |
 | --- | --- | --- |
-| M0 — Setup | [M0.md](M0.md) | 0:00–0:15 |
-| M1 — Linked list core | [M1.md](M1.md) | 0:15–0:45 |
-| M2 — Persistence | [M2.md](M2.md) | 0:45–1:05 |
-| M3 — Auth and song upload | [M3.md](M3.md) | 1:05–1:20 |
-| M4 — Playlist API | [M4.md](M4.md) | 1:20–1:35 |
-| M5 — Screens and theme | [M5.md](M5.md) | 1:35–2:00 |
-| M6 — Player and visualizer | [M6.md](M6.md) | 2:00–2:20 |
-| M7 — Polish and demo run | [M7.md](M7.md) | 2:20–2:30 |
+| M0 — Setup | [M0-project-scaffolding.md](M0-project-scaffolding.md) | 0:00–0:15 |
+| M1 — Linked list core | [M1-linked-list-core.md](M1-linked-list-core.md) | 0:15–0:45 |
+| M2 — Persistence | [M2-persistence-and-seed.md](M2-persistence-and-seed.md) | 0:45–1:05 |
+| M3 — Auth and song upload | [M3-auth-and-song-upload.md](M3-auth-and-song-upload.md) | 1:05–1:20 |
+| M4 — Playlist API | [M4-playlist-api.md](M4-playlist-api.md) | 1:20–1:35 |
+| M5 — Screens and theme | [M5-screens-and-theme.md](M5-screens-and-theme.md) | 1:35–2:00 |
+| M6 — Player and visualizer | [M6-player-and-visualizer.md](M6-player-and-visualizer.md) | 2:00–2:20 |
+| M7 — Polish and demo run | [M7-polish-and-demo-run.md](M7-polish-and-demo-run.md) | 2:20–2:30 |
 
 ## Demo script
 

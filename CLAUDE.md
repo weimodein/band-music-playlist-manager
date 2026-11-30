@@ -19,8 +19,8 @@ The full spec is in `specs/SPEC.md`. Read it before you start a milestone.
 7. Users can only see and change their own songs and playlists.
 
 ## Workflow: lightweight spec-driven development
-For each milestone M0–M7 (one file each: `specs/M0.md` … `specs/M7.md`):
-1. Open `specs/M<n>.md`. It already holds the goal, the contract and the acceptance checks.
+For each milestone M0–M7 (one file each: `specs/M0-project-scaffolding.md` … `specs/M7-polish-and-demo-run.md`):
+1. Open `specs/M<n>-<name>.md`. It already holds the goal, the contract and the acceptance checks.
 2. Write the contract first: function signatures and request/response shapes.
 3. Build only what that spec asks for. Anything new goes into the spec first.
 4. Run every acceptance check (script, curl or click-through) and tick it in the spec file.
