@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Light theme (default) */
+:root {
+  --bg: #F5F6F8;
+  --panel: #FFFFFF;
+  --raised: #FFFFFF;
+  --active: #EEECFB;
+  --border: #DFE2E8;
+  --text: #15161A;
+  --muted: #5E6470;
+  --accent: #8B7CFF;
+  --accent-text: #564D9E;
+}
+
+/* Dark theme: set by the `dark` class on <html> */
+.dark {
+  --bg: #0E0F12;
+  --panel: #14161A;
+  --raised: #17191E;
+  --active: #22252C;
+  --border: #2A2D34;
+  --text: #ECEDEF;
+  --muted: #9AA0AA;
+  --accent: #8B7CFF;
+  --accent-text: #8B7CFF;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.db
+*.db-*
+server/uploads/*
+!server/uploads/.gitkeep
+.env
+.claude/settings.local.json
+.playwright-mcp/
