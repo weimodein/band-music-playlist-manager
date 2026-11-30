@@ -23,6 +23,8 @@
   --on-accent: #0E0F12;
   --danger: #C62828;
   --on-danger: #FFFFFF;
+  /* height of the player bar and of the sidebar's user block beside it */
+  --player-h: 96px;
 }
 
 /* Dark theme: set by the `dark` class on <html> */

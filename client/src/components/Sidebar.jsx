@@ -132,7 +132,8 @@ export default function Sidebar({ playlists, activeId, user, onCreate, onLogout 
           })}
       </div>
 
-      <div className="mt-auto flex items-center gap-2.5 border-t border-active px-2.5 pt-4">
+      {/* same height, border and colour as the player bar, so the two read as one bottom strip */}
+      <div className="mt-auto flex items-center gap-2.5 border-t border-border px-2.5 pt-4 md:-mx-4 md:-mb-6 md:h-[var(--player-h)] md:shrink-0 md:bg-raised md:px-6 md:pt-0">
         <div
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-avatar text-[13px] font-semibold"
           aria-hidden="true"

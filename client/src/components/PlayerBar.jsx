@@ -51,6 +51,7 @@ function Spectrum({ analyserFor, playing }) {
     const draw = () => {
       const dpr = window.devicePixelRatio || 1;
       const w = el.clientWidth, h = el.clientHeight;
+      if (w === 0 || h === 0) return; // hidden on narrow screens: nothing to draw
       if (el.width !== w * dpr) {
         el.width = w * dpr;
         el.height = h * dpr;
@@ -98,7 +99,7 @@ function Spectrum({ analyserFor, playing }) {
     return () => cancelAnimationFrame(frame);
   }, [playing, analyserFor]);
 
-  return <canvas ref={canvas} className="h-8 w-full max-w-[180px]" aria-hidden="true" />;
+  return <canvas ref={canvas} className="hidden h-8 w-full min-w-0 max-w-[180px] xl:block" aria-hidden="true" />;
 }
 
 export default function PlayerBar() {
@@ -188,7 +189,7 @@ export default function PlayerBar() {
     <div
       role="region"
       aria-label="Player"
-      className="sticky bottom-0 z-20 -mx-4 -mb-7 mt-auto grid grid-cols-1 items-center gap-x-6 gap-y-2 border-t border-border bg-raised/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.4fr)_minmax(0,1fr)]"
+      className="sticky bottom-0 z-20 -mx-4 -mb-7 mt-auto grid grid-cols-1 items-center gap-x-6 gap-y-2 border-t border-border bg-raised px-4 py-3 sm:-mx-8 sm:px-8 md:h-[var(--player-h)] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.4fr)_minmax(0,1fr)] md:py-0"
     >
       <audio
         ref={audioRef}
@@ -278,7 +279,7 @@ export default function PlayerBar() {
       </div>
 
       {/* pointers, spectrum and volume */}
-      <div className="hidden min-w-0 items-center justify-end gap-4 sm:flex">
+      <div className="hidden min-w-0 items-center justify-end gap-4 md:flex">
         <Spectrum analyserFor={analyserFor} playing={isPlaying && !!current} />
         <div className="flex items-center gap-1">
           <button
@@ -307,7 +308,7 @@ export default function PlayerBar() {
                 setMuted(false);
               }
             }}
-            className="range w-24"
+            className="range hidden w-24 lg:block"
             style={{ '--fill': `${shownVolume * 100}%` }}
           />
         </div>
