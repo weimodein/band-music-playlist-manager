@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Modal from './Modal';
-import { MusicIcon, PencilIcon, TrashIcon } from './icons';
+import { Mosaic } from './Cover';
+import { usePlayer } from '../context/PlayerContext';
+import { MusicIcon, PauseIcon, PencilIcon, PlayIcon, TrashIcon } from './icons';
 
 const iconButton =
   'flex h-11 w-11 items-center justify-center rounded-ctl border border-border bg-raised text-muted hover:bg-active hover:text-text';
@@ -11,6 +13,7 @@ export default function PlaylistHeader({ playlist, nodes, onRename, onDelete }) 
   const [error, setError] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  const { current, isPlaying, play, pause } = usePlayer();
 
   // HEAD and TAIL come from the list's own pointers
   const byId = new Map(nodes.map((n) => [n.id, n]));
@@ -51,12 +54,20 @@ export default function PlaylistHeader({ playlist, nodes, onRename, onDelete }) 
 
   return (
     <header className="flex flex-wrap items-end gap-5">
-      <div className="flex h-28 w-28 items-center justify-center rounded-card bg-art text-accent" aria-hidden="true">
-        <MusicIcon size={44} strokeWidth={1.6} />
+      <div className="shadow-[0_12px_40px_-12px_var(--accent)]">
+        <Mosaic
+          songs={nodes.map((n) => n.song)}
+          size={128}
+          fallback={
+            <div className="flex h-32 w-32 items-center justify-center rounded-card bg-art text-accent" aria-hidden="true">
+              <MusicIcon size={44} strokeWidth={1.6} />
+            </div>
+          }
+        />
       </div>
 
       <div className="flex min-w-[240px] flex-1 flex-col gap-1.5">
-        <span className="text-xs uppercase tracking-[0.08em] text-muted">Playlist · doubly linked</span>
+        <span className="text-[13px] font-medium text-muted">Playlist, stored as a doubly linked list</span>
         {editing ? (
           <form onSubmit={saveName} className="flex flex-wrap items-center gap-2">
             <label htmlFor="rename" className="sr-only">
@@ -109,12 +120,26 @@ export default function PlaylistHeader({ playlist, nodes, onRename, onDelete }) 
             {error}
           </p>
         )}
-        <span className="text-sm text-muted">
-          {count}
-          {head && ` · head: ${head.song.title}`}
-          {tail && ` · tail: ${tail.song.title}`}
-          {!head && ' · head and tail are both null'}
-        </span>
+        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+          {nodes.length > 0 && (
+            <button
+              type="button"
+              onClick={() => (isPlaying ? pause() : play(current ? undefined : nodes[0].id))}
+              className="flex h-11 items-center gap-2 rounded-full bg-accent pl-4 pr-5 text-sm font-semibold text-on-accent transition-transform hover:brightness-110 active:scale-95"
+            >
+              {isPlaying ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
+              {isPlaying ? 'Pause' : current ? 'Resume' : 'Play from head'}
+            </button>
+          )}
+          <span>{count}</span>
+          {head ? (
+            <span>
+              head <span className="text-text">{head.song.title}</span>, tail <span className="text-text">{tail.song.title}</span>
+            </span>
+          ) : (
+            <span>head and tail are both null</span>
+          )}
+        </div>
       </div>
 
       <Modal open={confirming} onClose={() => !busy && setConfirming(false)} title="Delete this playlist?">

@@ -11,8 +11,10 @@ const { uploadsDir: defaultUploadsDir } = require('./config');
 const DEMO_USER = 'demo';
 const DEMO_PASSWORD = 'demo1234';
 const PLAYLIST_NAME = 'Late Night Drive';
+const SEED_AUDIO_DIR = path.join(__dirname, 'seed-audio');
 
-// seconds is the length of the silent placeholder MP3
+// The real audio is in seed-audio/seed-N.mp3 (made by tools/compose.mjs). seconds is only
+// used for the silent placeholder written when that file is missing.
 const SONGS = [
   { title: 'Neon Highway', band: 'Glass Harbor', seconds: 24 },
   { title: 'Midnight Static', band: 'Paper Satellites', seconds: 28 },
@@ -58,7 +60,9 @@ function seedDemo({ uploadsDir = defaultUploadsDir() } = {}) {
     const insertSong = db.prepare('INSERT INTO songs (user_id, title, band, file_path) VALUES (?, ?, ?, ?)');
     const songIds = SONGS.map((s, i) => {
       const fileName = `seed-${i + 1}.mp3`;
-      fs.writeFileSync(path.join(uploadsDir, fileName), silentMp3(s.seconds));
+      const composed = path.join(SEED_AUDIO_DIR, fileName);
+      if (fs.existsSync(composed)) fs.copyFileSync(composed, path.join(uploadsDir, fileName));
+      else fs.writeFileSync(path.join(uploadsDir, fileName), silentMp3(s.seconds));
       return Number(insertSong.run(userId, s.title, s.band, fileName).lastInsertRowid);
     });
 

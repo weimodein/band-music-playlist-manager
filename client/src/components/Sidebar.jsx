@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../theme/useTheme';
-import { LogoMark, MoonIcon, PlusIcon, SunIcon } from './icons';
+import Brand from './Brand';
+import { MoonIcon, PlusIcon, SunIcon } from './icons';
 
 const field = 'h-11 w-full rounded-ctl border border-border bg-raised px-3 text-sm text-text placeholder:text-muted';
 
@@ -89,13 +90,10 @@ export default function Sidebar({ playlists, activeId, user, onCreate, onLogout 
   return (
     <nav
       aria-label="Playlists"
-      className="flex flex-col gap-6 bg-panel px-4 py-6 md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:overflow-y-auto"
+      className="flex flex-col gap-6 border-b border-border bg-panel px-4 py-6 md:sticky md:border-b-0 md:border-r md:top-0 md:h-screen md:w-64 md:shrink-0 md:overflow-y-auto"
     >
       <div className="flex items-center gap-2.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-on-accent">
-          <LogoMark />
-        </div>
-        <span className="font-display text-xl font-bold">Tracklink</span>
+        <Brand />
         <button
           type="button"
           onClick={toggle}
@@ -110,7 +108,7 @@ export default function Sidebar({ playlists, activeId, user, onCreate, onLogout 
       <NewPlaylist onCreate={onCreate} />
 
       <div className="flex flex-col gap-1">
-        <span className="px-2.5 pb-1.5 text-xs uppercase tracking-[0.08em] text-muted">Your playlists</span>
+        <h2 className="px-2.5 pb-1.5 text-[13px] font-medium text-muted">Your playlists</h2>
         {playlists === null && <span className="px-2.5 text-sm text-muted">Loading…</span>}
         {playlists && playlists.length === 0 && (
           <span className="px-2.5 text-sm text-muted">No playlists yet. Create one to start.</span>

@@ -87,3 +87,70 @@ html.theme-fade *::after {
     transition: none !important;
   }
 }
+
+/* Equalizer bars on the playing track. Paused: the bars hold still. */
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+.eq span {
+  transform-origin: bottom;
+  animation: eq 900ms ease-in-out infinite;
+}
+.eq span:nth-child(2) { animation-duration: 700ms; animation-delay: -200ms; }
+.eq span:nth-child(3) { animation-duration: 1100ms; animation-delay: -450ms; }
+.eq.is-paused span { animation-play-state: paused; }
+
+/* Range inputs (seek and volume): a thin track that fills with the accent colour */
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 44px;
+  --fill: 0%;
+}
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--border) var(--fill));
+}
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--border) var(--fill));
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 0;
+}
+.range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 0;
+}
+.range:disabled::-webkit-slider-thumb { background: var(--border); }
+.range:disabled::-moz-range-thumb { background: var(--border); }
+
+@media (prefers-reduced-motion: reduce) {
+  .eq span { animation: none; transform: scaleY(0.7); }
+}
+
+/* Sign-in brand panel: the example list links up node by node, once, on load */
+@keyframes link-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.link-in {
+  animation: link-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 140ms + 150ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .link-in { animation: none; }
+}

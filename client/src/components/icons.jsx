@@ -89,13 +89,6 @@ export const UploadIcon = (p) => (
     <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
   </Icon>
 );
-export const LogoMark = ({ size = 18, ...rest }) => (
-  <Icon size={size} strokeWidth="2.4" {...rest}>
-    <circle cx="6" cy="12" r="3" />
-    <circle cx="18" cy="12" r="3" />
-    <path d="M9 12h6" />
-  </Icon>
-);
 export const PlayIcon = (p) => (
   <Icon {...p}>
     <path d="M7 4.5v15l12-7.5Z" />
@@ -114,5 +107,17 @@ export const PrevIcon = (p) => (
 export const NextIcon = (p) => (
   <Icon {...p}>
     <path d="M18 5v14M5 5v14l10-7Z" />
+  </Icon>
+);
+export const VolumeIcon = (p) => (
+  <Icon {...p}>
+    <path d="M11 5 6 9H3v6h3l5 4Z" />
+    <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+  </Icon>
+);
+export const MuteIcon = (p) => (
+  <Icon {...p}>
+    <path d="M11 5 6 9H3v6h3l5 4Z" />
+    <path d="m16 9 6 6M22 9l-6 6" />
   </Icon>
 );

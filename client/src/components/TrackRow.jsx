@@ -1,6 +1,18 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripIcon, PauseIcon, PlayIcon, TrashIcon } from './icons';
+import Cover from './Cover';
+import { GripIcon, PlayIcon, TrashIcon } from './icons';
+
+// three bars that bounce while the song plays and hold still while it is paused
+function Equalizer({ paused }) {
+  return (
+    <span className={`eq flex h-3.5 items-end gap-[2px] ${paused ? 'is-paused' : ''}`} aria-hidden="true">
+      <span className="h-full w-[3px] rounded-full bg-accent-text" />
+      <span className="h-full w-[3px] rounded-full bg-accent-text" />
+      <span className="h-full w-[3px] rounded-full bg-accent-text" />
+    </span>
+  );
+}
 
 // Wraps the part of `text` that matches the search in a <mark>.
 function Highlight({ text, query }) {
@@ -43,13 +55,21 @@ export default function TrackRow({ node, number, query, hit, faded, playing, pau
       <button
         type="button"
         onClick={onPlay}
-        aria-label={`Play ${title}`}
+        aria-label={playing ? (paused ? `Resume ${title}` : `Pause ${title}`) : `Play ${title}`}
         aria-current={playing ? 'true' : undefined}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left"
+        className="group flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left"
       >
         <span className={`flex w-6 shrink-0 justify-center text-[13px] tabular-nums ${playing ? 'text-accent-text' : 'text-muted'}`}>
-          {playing ? paused ? <PauseIcon size={14} /> : <PlayIcon size={14} /> : number}
+          {playing ? (
+            <Equalizer paused={paused} />
+          ) : (
+            <>
+              <span className="group-hover:hidden">{number}</span>
+              <PlayIcon size={14} className="hidden text-text group-hover:block" />
+            </>
+          )}
         </span>
+        <Cover title={title} band={band} size={40} />
         <span className="flex min-w-0 flex-1 flex-col py-1">
           <span className={`truncate text-[15px] font-semibold ${hit || playing ? 'text-accent-text' : 'text-text'}`}>
             <Highlight text={title} query={query} />

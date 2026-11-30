@@ -17,7 +17,7 @@ import TrackRow from './TrackRow';
 import { PlusIcon } from './icons';
 
 export default function TrackList({ nodes, query, hits, onMove, onRemove, onAdd }) {
-  const { currentNodeId, isPlaying, play } = usePlayer();
+  const { currentNodeId, isPlaying, play, pause } = usePlayer();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
@@ -72,7 +72,7 @@ export default function TrackList({ nodes, query, hits, onMove, onRemove, onAdd 
       accessibility={{ announcements }}
     >
       <SortableContext items={nodes.map((n) => n.id)} strategy={verticalListSortingStrategy}>
-        <ul className="flex flex-col rounded-card bg-panel p-1.5" aria-label="Songs in playlist order">
+        <ul className="flex flex-col gap-0.5 rounded-card bg-panel p-1.5" aria-label="Songs in playlist order">
           {nodes.map((node, i) => (
             <TrackRow
               key={node.id}
@@ -83,7 +83,7 @@ export default function TrackList({ nodes, query, hits, onMove, onRemove, onAdd 
               faded={searching && !hits.matches.has(node.id)}
               playing={node.id === currentNodeId}
               paused={node.id === currentNodeId && !isPlaying}
-              onPlay={() => play(node.id)}
+              onPlay={() => (node.id === currentNodeId && isPlaying ? pause() : play(node.id))}
               onRemove={() => onRemove(node.id)}
             />
           ))}
