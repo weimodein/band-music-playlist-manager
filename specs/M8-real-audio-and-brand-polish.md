@@ -35,3 +35,21 @@
 - [x] In the browser all 10 covers on the main screen are decoded 600 px images from the MP3 tags (206 partial responses only)
 - [x] An uploaded MP3 with no tag shows the placeholder; no page errors
 - [x] Server checks 10 + 7 + 8 + 10 pass (the seed check now accepts an ID3 tag); click-through 17/17; `vite build` succeeds
+
+**Follow-up 2 (user feedback: playlist pictures, uploading one, music that really plays):**
+- Cause of "no music": `server/uploads/seed-N.mp3` were still the silent placeholders from M2 (the composed files only reach uploads through `npm run seed`). Fix without resetting data: copy `seed-audio/seed-N.mp3` over them. The seed also copies them.
+- Contract:
+  - `playlists.cover_path TEXT NULL` (a file name in uploads, like `songs.file_path`). `db/index.js` adds the column to an existing database. Not a position or index column, so rule 2 holds; songs are unchanged (rule 6).
+  - `PUT /api/playlists/:id/cover`, multipart field `image` (JPEG, PNG or WebP, at most 5 MB, checked by magic bytes): stores the file under a random name, deletes the old one, responds `{ playlist, nodes, current, op: null }`.
+  - `DELETE /api/playlists/:id/cover`: clears it and deletes the file; same response.
+  - `playlist.coverUrl` (`/uploads/<file>` or null) in every playlist view and in `GET /api/playlists`.
+  - `/uploads/<file>` is served to the owner of the song **or** the playlist that uses it. Deleting a playlist deletes its cover file.
+  - Seed: "Late Night Drive" gets `seed-audio/covers/playlist-late-night-drive.jpg`; Rearview's daytime photo is replaced by a night one.
+  - Client: the header art opens a "Playlist cover" dialog (preview, Upload picture, Remove picture). With no picture the header shows the 2x2 mosaic. The sidebar shows each playlist's picture.
+- Checks:
+  - [x] Real browser (default autoplay policy, no test flags): clicking play makes the audio run with signal
+  - [x] Upload a JPEG cover, see it in the header and sidebar, replace it, remove it; old files are deleted
+  - [x] A non-image (or fake .jpg) and a file over 5 MB are rejected with a clear message
+  - [x] Another user cannot change or fetch someone else's cover (404)
+  - [x] Server checks, click-through and `vite build` still pass
+- Result: all 5 checks pass. `node server/routes/check-covers.js` (new, 8/8) starts from an old-schema database, so it also covers the migration: upload JPEG, owner fetch, other user 404 / signed out 401, replace with PNG deletes the old file, fake JPEG / GIF / 5 MB+ / empty refused with nothing left behind, remove, delete-playlist removes the file. Browser run with the default autoplay policy (the earlier runs used a bypass flag; now removed): a normal click plays Neon Highway (2.2 s of 41.9 s, spectrum lit), seeded picture in header and sidebar, PNG upload, fake-image message, remove falls back to the mosaic, no page errors; the 17-step click-through also passes without the flag. Server checks 10 + 7 + 8 + 10 + 8 pass; `vite build` succeeds.

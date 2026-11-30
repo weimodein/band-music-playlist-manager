@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../theme/useTheme';
 import Brand from './Brand';
-import { LogoutIcon, MoonIcon, PlusIcon, SunIcon } from './icons';
+import { LogoutIcon, MoonIcon, MusicIcon, PlusIcon, SunIcon } from './icons';
 
 const field = 'h-11 w-full rounded-ctl border border-border bg-raised px-3 text-sm text-text placeholder:text-muted';
 
@@ -121,11 +121,20 @@ export default function Sidebar({ playlists, activeId, user, onCreate, onLogout 
                 key={p.id}
                 to={`/playlists/${p.id}`}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-11 items-center justify-between gap-2 rounded-lg px-2.5 text-sm ${
+                className={`flex min-h-12 items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm ${
                   active ? 'bg-active font-semibold text-text' : 'text-soft hover:bg-active'
                 }`}
               >
-                <span className="truncate">{p.name}</span>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  {p.coverUrl ? (
+                    <img src={p.coverUrl} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded object-cover" />
+                  ) : (
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-active text-muted" aria-hidden="true">
+                      <MusicIcon size={14} />
+                    </span>
+                  )}
+                  <span className="truncate">{p.name}</span>
+                </span>
                 <span className="shrink-0 font-normal text-muted">{p.size}</span>
               </Link>
             );

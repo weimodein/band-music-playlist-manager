@@ -49,14 +49,19 @@ export default function MainPage() {
   useEffect(() => {
     if (!playlist) return;
     setPlaylists((all) =>
-      all && all.map((p) => (p.id === playlist.id && (p.name !== playlist.name || p.size !== playlist.size) ? { ...p, name: playlist.name, size: playlist.size } : p))
+      all &&
+        all.map((p) =>
+          p.id === playlist.id && (p.name !== playlist.name || p.size !== playlist.size || p.coverUrl !== playlist.coverUrl)
+            ? { ...p, name: playlist.name, size: playlist.size, coverUrl: playlist.coverUrl }
+            : p
+        )
     );
   }, [playlist]);
 
   const createPlaylist = useCallback(
     async (name) => {
       const reply = await api.post('/api/playlists', { name });
-      setPlaylists((all) => [...(all ?? []), { id: reply.playlist.id, name: reply.playlist.name, size: 0 }]);
+      setPlaylists((all) => [...(all ?? []), { id: reply.playlist.id, name: reply.playlist.name, size: 0, coverUrl: null }]);
       navigate(`/playlists/${reply.playlist.id}`);
     },
     [navigate]
@@ -102,7 +107,14 @@ export default function MainPage() {
 
         {playlist && list.status === 'ready' && (
           <PlayerProvider playlistId={playlist.id} nodes={list.nodes}>
-            <PlaylistHeader playlist={playlist} nodes={list.nodes} onRename={list.rename} onDelete={deletePlaylist} />
+            <PlaylistHeader
+              playlist={playlist}
+              nodes={list.nodes}
+              onRename={list.rename}
+              onDelete={deletePlaylist}
+              onSetCover={list.setCover}
+              onRemoveCover={list.removeCover}
+            />
             <Toolbar
               query={list.query}
               onQuery={list.setQuery}

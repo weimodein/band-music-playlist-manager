@@ -132,7 +132,7 @@ async function main() {
     const made = await alice.call('POST', '/api/playlists', { name: '  Road Trip ' });
     assert.strictEqual(made.status, 201);
     assertChain(made.body);
-    assert.deepStrictEqual(made.body.playlist, { id: made.body.playlist.id, name: 'Road Trip', headId: null, tailId: null, size: 0 });
+    assert.deepStrictEqual(made.body.playlist, { id: made.body.playlist.id, name: 'Road Trip', coverUrl: null, headId: null, tailId: null, size: 0 });
     assert.deepStrictEqual(made.body.nodes, []);
     assertOp(made.body.op, 'newList', 'O(1)');
     log('create ->', JSON.stringify(made.body.playlist), 'HEAD and TAIL are both null');
@@ -140,7 +140,7 @@ async function main() {
 
     const second = await alice.call('POST', '/api/playlists', { name: 'Throwaway' });
     const list = await alice.call('GET', '/api/playlists');
-    assert.deepStrictEqual(list.body, [{ id: P, name: 'Road Trip', size: 0 }, { id: second.body.playlist.id, name: 'Throwaway', size: 0 }]);
+    assert.deepStrictEqual(list.body, [{ id: P, name: 'Road Trip', size: 0, coverUrl: null }, { id: second.body.playlist.id, name: 'Throwaway', size: 0, coverUrl: null }]);
 
     const got = await alice.call('GET', `/api/playlists/${P}`);
     assert.strictEqual(got.status, 200);
@@ -317,7 +317,7 @@ async function main() {
 
     // remove everything: head and tail end up null
     for (const id of nodeIds(b)) b = await change(alice, 'DELETE', url(id));
-    assert.deepStrictEqual(b.playlist, { id: P, name: 'Late Night Mix', headId: null, tailId: null, size: 0 });
+    assert.deepStrictEqual(b.playlist, { id: P, name: 'Late Night Mix', coverUrl: null, headId: null, tailId: null, size: 0 });
     assert.deepStrictEqual(b.nodes, []);
     assert.deepStrictEqual(db.prepare('SELECT head_node_id, tail_node_id FROM playlists WHERE id = ?').get(P), { head_node_id: null, tail_node_id: null });
     show('all removed', b);

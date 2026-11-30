@@ -238,7 +238,7 @@ check('no table has a position or index column', () => {
   const nodeCols = db.prepare('PRAGMA table_info(playlist_nodes)').all().map((c) => c.name);
   assert.deepStrictEqual(nodeCols, ['id', 'playlist_id', 'song_id', 'prev_id', 'next_id']);
   const plCols = db.prepare('PRAGMA table_info(playlists)').all().map((c) => c.name);
-  assert.deepStrictEqual(plCols, ['id', 'user_id', 'name', 'head_node_id', 'tail_node_id']);
+  assert.deepStrictEqual(plCols, ['id', 'user_id', 'name', 'head_node_id', 'tail_node_id', 'cover_path']);
   // and the schema file itself has none
   const sql = fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8').replace(/--.*$/gm, '');
   assert.ok(!/\b(position|pos|idx|order_index|sort_order|rank)\b/i.test(sql));
@@ -255,7 +255,7 @@ check('seed: demo user can log in with demo1234 and owns 6 songs and the playlis
   const pl = db.prepare("SELECT id FROM playlists WHERE name = 'Late Night Drive' AND user_id = ?").all(user.id);
   assert.strictEqual(pl.length, 1);
   assert.deepStrictEqual(titles(repo.load(pl[0].id)), SEED_ORDER);
-  const files = fs.readdirSync(uploadsDir).sort();
+  const files = fs.readdirSync(uploadsDir).filter((f) => f.endsWith('.mp3')).sort(); // the playlist picture is there too
   assert.strictEqual(files.length, 6);
   const mp3 = fs.readFileSync(path.join(uploadsDir, files[0]));
   // a real MP3 starts with an ID3 tag (the seed files carry cover art) or an audio frame

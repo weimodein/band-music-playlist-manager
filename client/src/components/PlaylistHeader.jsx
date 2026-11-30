@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import Modal from './Modal';
-import { Mosaic } from './Cover';
+import PlaylistArt from './PlaylistArt';
 import { usePlayer } from '../context/PlayerContext';
-import { MusicIcon, PauseIcon, PencilIcon, PlayIcon, TrashIcon } from './icons';
+import { PauseIcon, PencilIcon, PlayIcon, TrashIcon } from './icons';
 
 const iconButton =
   'flex h-11 w-11 items-center justify-center rounded-ctl border border-border bg-raised text-muted hover:bg-active hover:text-text';
 
-export default function PlaylistHeader({ playlist, nodes, onRename, onDelete }) {
+export default function PlaylistHeader({ playlist, nodes, onRename, onDelete, onSetCover, onRemoveCover }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
@@ -54,17 +54,7 @@ export default function PlaylistHeader({ playlist, nodes, onRename, onDelete }) 
 
   return (
     <header className="flex flex-wrap items-end gap-5">
-      <div className="rounded-ctl shadow-[0_10px_30px_-12px_rgb(0_0_0/0.45)]">
-        <Mosaic
-          songs={nodes.map((n) => n.song)}
-          size={128}
-          fallback={
-            <div className="flex h-32 w-32 items-center justify-center rounded-card bg-art text-accent" aria-hidden="true">
-              <MusicIcon size={44} strokeWidth={1.6} />
-            </div>
-          }
-        />
-      </div>
+      <PlaylistArt playlist={playlist} nodes={nodes} onSetCover={onSetCover} onRemoveCover={onRemoveCover} />
 
       <div className="flex min-w-[240px] flex-1 flex-col gap-1.5">
         <span className="text-[13px] font-medium text-muted">Playlist, stored as a doubly linked list</span>

@@ -13,6 +13,9 @@ function getDb() {
     db = new Database(file);
     db.pragma('foreign_keys = ON');
     db.exec(SCHEMA);
+    // databases made before playlist pictures existed get the column here
+    const cols = db.prepare('PRAGMA table_info(playlists)').all();
+    if (!cols.some((c) => c.name === 'cover_path')) db.exec('ALTER TABLE playlists ADD COLUMN cover_path TEXT');
   }
   return db;
 }

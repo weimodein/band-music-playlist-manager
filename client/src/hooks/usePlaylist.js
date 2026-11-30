@@ -150,6 +150,19 @@ export function usePlaylist(id) {
     [apply]
   );
 
+  // the playlist picture: also rejects on failure, so the dialog can show the message
+  const setCover = useCallback(
+    async (file) => {
+      const form = new FormData();
+      form.append('image', file);
+      apply(await api.put(`/api/playlists/${currentId.current}/cover`, form), null);
+    },
+    [apply]
+  );
+  const removeCover = useCallback(async () => {
+    apply(await api.del(`/api/playlists/${currentId.current}/cover`), null);
+  }, [apply]);
+
   return {
     playlist: state.playlist,
     nodes: state.nodes,
@@ -166,5 +179,7 @@ export function usePlaylist(id) {
     remove,
     sort,
     rename,
+    setCover,
+    removeCover,
   };
 }

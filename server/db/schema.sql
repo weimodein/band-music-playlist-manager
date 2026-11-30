@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS playlists (
   user_id INTEGER NOT NULL REFERENCES users(id),
   name TEXT NOT NULL,
   head_node_id INTEGER,
-  tail_node_id INTEGER
+  tail_node_id INTEGER,
+  cover_path TEXT -- optional picture: a file name in uploads, like songs.file_path
 );
 
 CREATE TABLE IF NOT EXISTS playlist_nodes (

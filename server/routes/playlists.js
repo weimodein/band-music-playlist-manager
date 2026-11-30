@@ -1,5 +1,10 @@
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
 const express = require('express');
+const multer = require('multer');
 const { getDb } = require('../db');
+const { uploadsDir } = require('../config');
 const requireAuth = require('../middleware/requireAuth');
 const repo = require('../repo/playlistRepo');
 const { httpError } = require('../httpError');
@@ -10,6 +15,7 @@ router.use(requireAuth);
 // ---- helpers ----
 
 const toSong = (s) => ({ id: s.id, title: s.title, band: s.band, url: `/uploads/${s.filePath}` });
+const coverUrl = (coverPath) => (coverPath ? `/uploads/${coverPath}` : null);
 
 // The response every route that touches a list sends: { playlist, nodes, current, op }.
 // nodes comes from toArray(), and current is client state (M6), so it is null here.
@@ -18,6 +24,7 @@ function view(playlist, list, op = null) {
     playlist: {
       id: playlist.id,
       name: playlist.name,
+      coverUrl: coverUrl(playlist.coverPath),
       headId: list.head ? list.head.id : null,
       tailId: list.tail ? list.tail.id : null,
       size: list.size,
@@ -42,7 +49,10 @@ function toId(value) {
 // Someone else's playlist is reported the same way as a missing one.
 function ownedPlaylist(req) {
   const id = toId(req.params.id);
-  const row = id === null ? null : getDb().prepare('SELECT id, name FROM playlists WHERE id = ? AND user_id = ?').get(id, req.session.userId);
+  const row =
+    id === null
+      ? null
+      : getDb().prepare('SELECT id, name, cover_path AS coverPath FROM playlists WHERE id = ? AND user_id = ?').get(id, req.session.userId);
   if (!row) throw httpError(404, 'Playlist not found');
   return row;
 }
@@ -78,11 +88,11 @@ function nodeInList(list, id, status, message) {
 router.get('/', (req, res) => {
   const rows = getDb()
     .prepare(
-      `SELECT p.id, p.name, (SELECT COUNT(*) FROM playlist_nodes n WHERE n.playlist_id = p.id) AS size
+      `SELECT p.id, p.name, p.cover_path AS coverPath, (SELECT COUNT(*) FROM playlist_nodes n WHERE n.playlist_id = p.id) AS size
        FROM playlists p WHERE p.user_id = ? ORDER BY p.id`
     )
     .all(req.session.userId);
-  res.json(rows);
+  res.json(rows.map(({ coverPath, ...p }) => ({ ...p, coverUrl: coverUrl(coverPath) })));
 });
 
 router.post('/', (req, res) => {
@@ -101,13 +111,90 @@ router.patch('/:id', (req, res) => {
   const playlist = ownedPlaylist(req);
   const name = cleanName((req.body || {}).name);
   getDb().prepare('UPDATE playlists SET name = ? WHERE id = ?').run(name, playlist.id);
-  res.json(view({ id: playlist.id, name }, repo.load(playlist.id)));
+  res.json(view({ ...playlist, name }, repo.load(playlist.id)));
 });
 
 router.delete('/:id', (req, res) => {
   const playlist = ownedPlaylist(req);
   getDb().prepare('DELETE FROM playlists WHERE id = ?').run(playlist.id); // its nodes cascade
+  removeCoverFile(playlist.coverPath);
   res.status(204).end();
+});
+
+// ---- playlist picture ----
+
+const COVER_MAX = 5 * 1024 * 1024;
+const COVER_TYPES = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
+
+const coverUpload = multer({
+  storage: multer.diskStorage({
+    destination(req, file, cb) {
+      const dir = uploadsDir();
+      fs.mkdirSync(dir, { recursive: true });
+      cb(null, dir);
+    },
+    filename(req, file, cb) {
+      cb(null, `cover-${crypto.randomUUID()}${COVER_TYPES[file.mimetype]}`); // a random name
+    },
+  }),
+  limits: { fileSize: COVER_MAX, files: 1, fields: 0 },
+  fileFilter(req, file, cb) {
+    if (!COVER_TYPES[file.mimetype]) return cb(httpError(400, 'The picture must be a JPEG, PNG or WebP image'));
+    cb(null, true);
+  },
+}).single('image');
+
+// The first bytes must match the type the browser claimed.
+function isImage(file, mimetype) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const b = Buffer.alloc(12);
+    fs.readSync(fd, b, 0, 12, 0);
+    if (mimetype === 'image/jpeg') return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+    if (mimetype === 'image/png') return b.toString('latin1', 1, 4) === 'PNG' && b[0] === 0x89;
+    return b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP';
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+// Deletes a picture file unless another playlist still uses it.
+function removeCoverFile(name) {
+  if (!name || name.includes('/') || name.includes('\\')) return;
+  if (getDb().prepare('SELECT 1 FROM playlists WHERE cover_path = ?').get(name)) return;
+  try {
+    fs.unlinkSync(path.join(uploadsDir(), name));
+  } catch {
+    /* already gone */
+  }
+}
+
+router.put('/:id/cover', (req, res, next) => {
+  const playlist = ownedPlaylist(req); // before multer, so nothing is written for someone else's playlist
+  coverUpload(req, res, (err) => {
+    if (err) {
+      if (req.file) removeCoverFile(req.file.filename);
+      if (err instanceof multer.MulterError) {
+        return next(httpError(400, err.code === 'LIMIT_FILE_SIZE' ? 'The picture is too large (5 MB maximum)' : 'Upload failed: send one image in the "image" field'));
+      }
+      return next(err);
+    }
+    if (!req.file) return next(httpError(400, 'Choose a picture to upload'));
+    if (!isImage(req.file.path, req.file.mimetype)) {
+      removeCoverFile(req.file.filename);
+      return next(httpError(400, 'That file is not a valid JPEG, PNG or WebP image'));
+    }
+    getDb().prepare('UPDATE playlists SET cover_path = ? WHERE id = ?').run(req.file.filename, playlist.id);
+    removeCoverFile(playlist.coverPath);
+    res.json(view({ ...playlist, coverPath: req.file.filename }, repo.load(playlist.id)));
+  });
+});
+
+router.delete('/:id/cover', (req, res) => {
+  const playlist = ownedPlaylist(req);
+  getDb().prepare('UPDATE playlists SET cover_path = NULL WHERE id = ?').run(playlist.id);
+  removeCoverFile(playlist.coverPath);
+  res.json(view({ ...playlist, coverPath: null }, repo.load(playlist.id)));
 });
 
 // ---- list operations ----

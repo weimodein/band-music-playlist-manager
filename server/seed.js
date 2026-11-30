@@ -12,6 +12,7 @@ const DEMO_USER = 'demo';
 const DEMO_PASSWORD = 'demo1234';
 const PLAYLIST_NAME = 'Late Night Drive';
 const SEED_AUDIO_DIR = path.join(__dirname, 'seed-audio');
+const PLAYLIST_COVER = 'playlist-late-night-drive.jpg'; // in seed-audio/covers, copied to uploads
 
 // The real audio is in seed-audio/seed-N.mp3 (made by tools/compose.mjs). seconds is only
 // used for the silent placeholder written when that file is missing.
@@ -68,6 +69,11 @@ function seedDemo({ uploadsDir = defaultUploadsDir() } = {}) {
 
     // build the playlist with real list operations, saving each change
     const playlistId = repo.createPlaylist(userId, PLAYLIST_NAME);
+    const coverSrc = path.join(SEED_AUDIO_DIR, 'covers', PLAYLIST_COVER);
+    if (fs.existsSync(coverSrc)) {
+      fs.copyFileSync(coverSrc, path.join(uploadsDir, PLAYLIST_COVER));
+      db.prepare('UPDATE playlists SET cover_path = ? WHERE id = ?').run(PLAYLIST_COVER, playlistId);
+    }
     const list = repo.load(playlistId);
     const n = songIds.map((songId) => repo.createNode(playlistId, songId));
     const steps = [
