@@ -291,11 +291,11 @@ The demo takes about 5 minutes and shows each operation once while the visualize
 
 ## Final acceptance checklist
 
-- [ ] `DoublyLinkedList` uses no arrays inside the class; `toArray` is used only for responses
-- [ ] Walking forward and walking backward give the same songs in reverse order after every operation
-- [ ] Insert, remove and move work at the head, the tail and in the middle, and on lists of 0 and 1 songs
-- [ ] Reloading the page keeps the order, because it is rebuilt from `prev_id`/`next_id`
-- [ ] Next and prev follow pointers; next at the tail and prev at the head do nothing
-- [ ] One user cannot see or change another user's songs or playlists
-- [ ] Light and dark modes both look right and remember the user's choice
-- [ ] Text is readable in both themes and every button can be used with the keyboard
+- [x] `DoublyLinkedList` uses no arrays inside the class; `toArray` is used only for responses
+- [x] Walking forward and walking backward give the same songs in reverse order after every operation
+- [x] Insert, remove and move work at the head, the tail and in the middle, and on lists of 0 and 1 songs
+- [x] Reloading the page keeps the order, because it is rebuilt from `prev_id`/`next_id`
+- [x] Next and prev follow pointers; next at the tail and prev at the head do nothing
+- [x] One user cannot see or change another user's songs or playlists
+- [x] Light and dark modes both look right and remember the user's choice
+- [x] Text is readable in both themes and every button can be used with the keyboard

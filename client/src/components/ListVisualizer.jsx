@@ -31,7 +31,7 @@ export default function ListVisualizer({ playlist, nodes, op, hits }) {
         <OpLog op={op} />
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold text-accent-text">HEAD</span>
+        <span className="text-xs font-semibold text-accent-text">{chain.length ? 'HEAD' : 'HEAD · null'}</span>
         {chain.map((node) => {
           const hit = hits ? hits.matches.has(node.id) : false;
           const playing = node.id === currentNodeId;
