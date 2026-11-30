@@ -121,3 +121,8 @@ export const MuteIcon = (p) => (
     <path d="m16 9 6 6M22 9l-6 6" />
   </Icon>
 );
+export const LogoutIcon = (p) => (
+  <Icon {...p}>
+    <path d="M9 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+  </Icon>
+);

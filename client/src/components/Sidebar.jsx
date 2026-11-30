@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../theme/useTheme';
 import Brand from './Brand';
-import { MoonIcon, PlusIcon, SunIcon } from './icons';
+import { LogoutIcon, MoonIcon, PlusIcon, SunIcon } from './icons';
 
 const field = 'h-11 w-full rounded-ctl border border-border bg-raised px-3 text-sm text-text placeholder:text-muted';
 
@@ -133,23 +133,26 @@ export default function Sidebar({ playlists, activeId, user, onCreate, onLogout 
       </div>
 
       {/* same height, border and colour as the player bar, so the two read as one bottom strip */}
-      <div className="mt-auto flex items-center gap-2.5 border-t border-border px-2.5 pt-4 md:-mx-4 md:-mb-6 md:h-[var(--player-h)] md:shrink-0 md:bg-raised md:px-6 md:pt-0">
+      <div className="mt-auto flex items-center gap-2.5 border-t border-border px-2.5 pt-4 md:-mx-4 md:-mb-6 md:h-[var(--player-h)] md:shrink-0 md:bg-raised md:pl-6 md:pr-4 md:pt-0">
         <div
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-avatar text-[13px] font-semibold"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-avatar text-[13px] font-semibold"
           aria-hidden="true"
         >
           {user.username.slice(0, 2).toUpperCase()}
         </div>
-        <div className="flex min-w-0 flex-col">
-          <span className="truncate text-sm font-medium">{user.username}</span>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="-ml-1 min-h-11 self-start px-1 text-left text-xs text-accent-text underline-offset-2 hover:underline"
-          >
-            Log out
-          </button>
+        <div className="flex min-w-0 flex-1 flex-col leading-tight">
+          <span className="truncate text-sm font-semibold">{user.username}</span>
+          <span className="text-xs text-muted">Signed in</span>
         </div>
+        <button
+          type="button"
+          onClick={onLogout}
+          aria-label="Log out"
+          title="Log out"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-ctl text-muted hover:bg-active hover:text-text"
+        >
+          <LogoutIcon size={18} />
+        </button>
       </div>
     </nav>
   );
