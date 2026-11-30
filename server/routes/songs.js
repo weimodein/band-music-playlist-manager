@@ -7,17 +7,12 @@ const { getDb } = require('../db');
 const { uploadsDir } = require('../config');
 const requireAuth = require('../middleware/requireAuth');
 const playlistRepo = require('../repo/playlistRepo');
+const { httpError } = require('../httpError');
 
 const router = express.Router();
 router.use(requireAuth); // before multer, so a signed-out upload never writes a file
 
 const MAX_BYTES = 20 * 1024 * 1024;
-
-function badRequest(message) {
-  const err = new Error(message);
-  err.status = 400;
-  return err;
-}
 
 const upload = multer({
   storage: multer.diskStorage({
@@ -35,7 +30,7 @@ const upload = multer({
   fileFilter(req, file, cb) {
     const okName = path.extname(file.originalname).toLowerCase() === '.mp3';
     const okType = file.mimetype === 'audio/mpeg' || file.mimetype === 'audio/mp3';
-    if (!okName || !okType) return cb(badRequest('Only .mp3 files (audio/mpeg) are allowed'));
+    if (!okName || !okType) return cb(httpError(400, 'Only .mp3 files (audio/mpeg) are allowed'));
     cb(null, true);
   },
 });

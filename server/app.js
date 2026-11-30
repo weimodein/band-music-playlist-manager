@@ -24,6 +24,7 @@ function createApp() {
   });
   app.use('/api/auth', require('./routes/auth'));
   app.use('/api/songs', require('./routes/songs'));
+  app.use('/api/playlists', require('./routes/playlists'));
 
   // MP3 files: signed in and owned by the user; express.static handles range requests
   app.use('/uploads', requireAuth, ownsUpload, express.static(uploadsDir()));
