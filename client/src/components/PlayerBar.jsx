@@ -182,6 +182,9 @@ export default function PlayerBar() {
 
   const seekFill = duration ? `${(Math.min(time, duration) / duration) * 100}%` : '0%';
   const shownVolume = muted ? 0 : volume;
+  // prev/next: a 36 px circle, the ::before keeps the tap target at 44 px
+  const skip =
+    'relative flex h-9 w-9 items-center justify-center rounded-full text-muted before:absolute before:-inset-1 before:content-[""] hover:bg-active hover:text-text disabled:hover:bg-transparent';
   const round =
     'flex h-11 w-11 items-center justify-center rounded-full text-muted hover:bg-active hover:text-text disabled:hover:bg-transparent';
 
@@ -207,13 +210,13 @@ export default function PlayerBar() {
         ) : (
           <span className="h-12 w-12 shrink-0 rounded-[22%] border border-dashed border-border" aria-hidden="true" />
         )}
-        <div className="flex min-w-0 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-semibold" aria-live="polite">
             {current ? current.song.title : 'Nothing playing'}
           </span>
-          <span className="truncate text-xs text-muted">{current ? current.song.band : 'Pick a song, or press Space to start at the head'}</span>
+          <span className="truncate text-xs text-muted">{current ? current.song.band : 'Pick a song to start'}</span>
         </div>
-        <div className="ml-auto hidden w-40 shrink-0 flex-col border-l border-border pl-4 text-xs text-muted xl:flex">
+        <div className="hidden min-w-0 max-w-40 flex-1 flex-col border-l border-border pl-4 text-xs text-muted xl:flex">
           <span className="truncate">
             prev → <span className="text-text">{prevNode ? prevNode.song.title : 'null'}</span>
           </span>
@@ -224,26 +227,26 @@ export default function PlayerBar() {
       </div>
 
       {/* transport and seek */}
-      <div className="flex min-w-0 flex-col items-center">
-        <div className="flex items-center gap-2">
+      <div className="flex min-w-0 flex-col items-center justify-center gap-1.5">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={prev}
             disabled={!prevNode}
             aria-label={prevNode ? `Previous: ${prevNode.song.title}` : 'Previous song'}
             title="Previous (Shift+←)"
-            className={round}
+            className={skip}
           >
-            <PrevIcon size={20} />
+            <PrevIcon size={18} />
           </button>
           <button
             type="button"
             onClick={() => (isPlaying ? pause() : play())}
             aria-label={isPlaying ? 'Pause' : 'Play'}
             title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-text text-bg transition-transform hover:scale-105 active:scale-95"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full bg-text text-bg transition-transform before:absolute before:-inset-0.5 before:content-[''] hover:scale-105 active:scale-95"
           >
-            {isPlaying ? <PauseIcon size={20} /> : <PlayIcon size={20} className="translate-x-px" />}
+            {isPlaying ? <PauseIcon size={18} /> : <PlayIcon size={18} className="translate-x-px" />}
           </button>
           <button
             type="button"
@@ -251,9 +254,9 @@ export default function PlayerBar() {
             disabled={!nextNode}
             aria-label={nextNode ? `Next: ${nextNode.song.title}` : 'Next song'}
             title="Next (Shift+→)"
-            className={round}
+            className={skip}
           >
-            <NextIcon size={20} />
+            <NextIcon size={18} />
           </button>
         </div>
         <div className="flex w-full items-center gap-3 text-xs tabular-nums text-muted">
@@ -271,7 +274,7 @@ export default function PlayerBar() {
               audioRef.current.currentTime = Number(e.target.value);
               setTime(Number(e.target.value));
             }}
-            className="range flex-1"
+            className="range range-compact flex-1"
             style={{ '--fill': seekFill }}
           />
           <span className="w-9">{clock(duration)}</span>

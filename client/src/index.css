@@ -137,6 +137,7 @@ html.theme-fade *::after {
   background: var(--text);
   border: 0;
 }
+.range.range-compact { height: 20px; } /* the seek bar under the player buttons */
 .range:disabled::-webkit-slider-thumb { background: var(--border); }
 .range:disabled::-moz-range-thumb { background: var(--border); }
 
