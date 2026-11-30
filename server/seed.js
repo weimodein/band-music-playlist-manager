@@ -6,6 +6,7 @@ const path = require('path');
 const bcrypt = require('bcrypt');
 const { getDb, closeDb } = require('./db');
 const repo = require('./repo/playlistRepo');
+const { uploadsDir: defaultUploadsDir } = require('./config');
 
 const DEMO_USER = 'demo';
 const DEMO_PASSWORD = 'demo1234';
@@ -35,7 +36,7 @@ function silentMp3(seconds) {
   return Buffer.concat(Array.from({ length: frames }, () => frame));
 }
 
-function seedDemo({ uploadsDir = path.join(__dirname, 'uploads') } = {}) {
+function seedDemo({ uploadsDir = defaultUploadsDir() } = {}) {
   const db = getDb();
   fs.mkdirSync(uploadsDir, { recursive: true });
 
@@ -79,7 +80,7 @@ function seedDemo({ uploadsDir = path.join(__dirname, 'uploads') } = {}) {
   })();
 }
 
-module.exports = { seedDemo, SEED_ORDER, SONGS, DEMO_USER, DEMO_PASSWORD, PLAYLIST_NAME };
+module.exports = { seedDemo, silentMp3, SEED_ORDER, SONGS, DEMO_USER, DEMO_PASSWORD, PLAYLIST_NAME };
 
 if (require.main === module) {
   const { playlistId } = seedDemo();
